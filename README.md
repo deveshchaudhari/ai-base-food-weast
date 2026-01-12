@@ -1,1 +1,1 @@
-# ai-base-food-weast
+# ai-base-food-waste
