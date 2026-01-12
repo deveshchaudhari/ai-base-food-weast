@@ -228,6 +228,11 @@ def predict_food_waste(n_clicks, veg_clicks, nonveg_clicks, special_clicks,
     df = pd.DataFrame(data_current['historical_data'])
     df['Date'] = pd.to_datetime(df['Date'])
     
+    # Normalize click counts for display
+    veg_clicks = veg_clicks or 0
+    nonveg_clicks = nonveg_clicks or 0
+    special_clicks = special_clicks or 0
+    
     # Check if menu button was clicked (not predict button)
     menu_button_clicked = ctx.triggered_id and ctx.triggered_id in ['btn-veg', 'btn-nonveg', 'btn-special']
     
@@ -248,6 +253,8 @@ def predict_food_waste(n_clicks, veg_clicks, nonveg_clicks, special_clicks,
     menu_type = selected_menu_type if selected_menu_type else 'Veg'
     
     # 5. RULE-BASED FORECASTING EXECUTION
+    predicted_waste_veg = rule_based_forecast(df, attendance, 'Veg')
+    predicted_waste_nonveg = rule_based_forecast(df, attendance, 'Non-Veg')
     predicted_waste = rule_based_forecast(df, attendance, menu_type)
     
     # Calculate carbon emission based on menu type
@@ -286,8 +293,19 @@ def predict_food_waste(n_clicks, veg_clicks, nonveg_clicks, special_clicks,
             html.Div([
             html.Div('🍽️', style={'fontSize': '48px', 'marginBottom': '10px'}),
             html.P('PREDICTED WASTE', style={'fontSize': '16px', 'color': '#666', 'margin': '5px 0'}),
-            html.H2(f'{predicted_waste:.0f}', style={'color': '#2E8B57', 'fontSize': '48px', 'margin': '10px 0'}),
-            html.P('PLATES', style={'fontSize': '16px', 'color': '#666'})
+            html.Div([
+               html.Div([
+                    html.P('', style={'fontSize': '15px', 'color': '#FF9800', 'margin': '5px 0'}),
+                    html.H3(f'{predicted_waste_nonveg:.0f}', style={'color': '#FF9800', 'fontSize': '40px', 'margin': '5px 0'})
+                ], style={'flex': 1, 'padding': '10px', 'borderRadius': '12px', 'background': '#fff7ed', 'boxShadow': '0 4px 12px rgba(255,152,0,0.2)'})
+            ], style={'display': 'flex', 'gap': '12px', 'marginTop': '10px'}),
+            html.P('plates', style={'fontSize': '14px', 'color': '#666', 'margin': '10px 0 0 0', 'textAlign': 'center'}),
+            html.Div([
+                html.Span(f'Selected: {menu_type}', style={'fontSize': '14px', 'color': '#333'}),
+                html.Span(f' | Veg clicks: {veg_clicks}', style={'fontSize': '13px', 'color': '#2E8B57', 'marginLeft': '8px'}),
+                html.Span(f' | Non-Veg clicks: {nonveg_clicks}', style={'fontSize': '13px', 'color': '#FF9800', 'marginLeft': '8px'}),
+                html.Span(f' | Special clicks: {special_clicks}', style={'fontSize': '13px', 'color': '#DC3545', 'marginLeft': '8px'})
+            ], style={'marginTop': '12px'})
         ], style={'flex': 1, 'padding': '30px', 'background': 'linear-gradient(135deg, #FFFFFF, #FFFFFF)', 
                  'color': 'white', 'textAlign': 'center', 'borderRadius': '20px', 
                  'boxShadow': '0 15px 35px rgba(46,139,87,0.4)'}),
